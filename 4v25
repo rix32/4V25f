@@ -1,0 +1,234 @@
+--========================================================================--
+--              [ 4v25 DEVELOPMENT SYSTEM - V3.0 ]                        --
+--         PREMIUM AUTO-FARM INTERFACE | EXCLUSIVE EDITION                --
+--========================================================================--
+
+local CoreGuiService = game:GetService("CoreGui")
+local PlayersService = game:GetService("Players")
+local WorkspaceService = game:GetService("Workspace")
+local MarketService = game:GetService("MarketplaceService")
+
+-- إعداد حاوية الواجهة | Interface Container Setup
+local MainInterface = Instance.new("ScreenGui")
+MainInterface.Name = "CustomModule_4v25"
+MainInterface.Parent = PlayersService.LocalPlayer:WaitForChild("PlayerGui")
+MainInterface.ResetOnSpawn = false
+
+-- الهيكل الرئيسي | Core Window Structure
+local ControlPanel = Instance.new("Frame")
+local HeaderBar = Instance.new("Frame")
+local PanelTitle = Instance.new("TextLabel")
+local ActionBtn = Instance.new("TextButton")
+local ExitBtn = Instance.new("TextButton")
+local MiniBtn = Instance.new("TextButton")
+local DisplayArea = Instance.new("Frame")
+
+-- زوايا دائرية للتصميم | Aesthetic Modern Corners
+local RoundCorner1 = Instance.new("UICorner")
+local RoundCorner2 = Instance.new("UICorner")
+RoundCorner1.CornerRadius = UDim.new(0, 10)
+RoundCorner2.CornerRadius = UDim.new(0, 6)
+
+-- تنسيق المظهر | UI Visual Style
+ControlPanel.Name = "ControlPanel"
+ControlPanel.Parent = MainInterface
+ControlPanel.BackgroundColor3 = Color3.fromRGB(20, 24, 32) -- لون داكن احترافي
+ControlPanel.Position = UDim2.new(0.4, 0, 0.35, 0)
+ControlPanel.Size = UDim2.new(0, 240, 0, 140)
+ControlPanel.Active = true
+ControlPanel.Draggable = true
+RoundCorner1.Parent = ControlPanel
+
+-- شريط التحكم العلوي | Top Navigation Bar
+HeaderBar.Name = "HeaderBar"
+HeaderBar.Parent = ControlPanel
+HeaderBar.BackgroundColor3 = Color3.fromRGB(32, 38, 52)
+HeaderBar.Size = UDim2.new(1, 0, 0, 32)
+local TopCorner = Instance.new("UICorner")
+TopCorner.CornerRadius = UDim.new(0, 10)
+TopCorner.Parent = HeaderBar
+
+-- عنوان اللوحة | Window Title (Arabic & English)
+PanelTitle.Name = "PanelTitle"
+PanelTitle.Parent = HeaderBar
+PanelTitle.BackgroundTransparency = 1
+PanelTitle.Position = UDim2.new(0.06, 0, 0, 0)
+PanelTitle.Size = UDim2.new(0.5, 0, 1, 0)
+PanelTitle.Font = Enum.Font.GothamBold
+PanelTitle.Text = "4v25 | النقل الذكي"
+PanelTitle.TextColor3 = Color3.fromRGB(240, 240, 240)
+PanelTitle.TextSize = 13
+PanelTitle.TextXAlignment = Enum.TextXAlignment.Left
+
+-- زر الإغلاق | Exit Button (X)
+ExitBtn.Name = "ExitBtn"
+ExitBtn.Parent = HeaderBar
+ExitBtn.BackgroundTransparency = 1
+ExitBtn.Position = UDim2.new(0.85, 0, 0, 0)
+ExitBtn.Size = UDim2.new(0, 30, 1, 0)
+ExitBtn.Font = Enum.Font.GothamBold
+ExitBtn.Text = "X"
+ExitBtn.TextColor3 = Color3.fromRGB(255, 90, 90)
+ExitBtn.TextSize = 14
+
+-- زر التصغير | Minimize Button (-)
+MiniBtn.Name = "MiniBtn"
+MiniBtn.Parent = HeaderBar
+MiniBtn.BackgroundTransparency = 1
+MiniBtn.Position = UDim2.new(0.72, 0, 0, 0)
+MiniBtn.Size = UDim2.new(0, 30, 1, 0)
+MiniBtn.Font = Enum.Font.GothamBold
+MiniBtn.Text = "-"
+MiniBtn.TextColor3 = Color3.fromRGB(240, 180, 60)
+MiniBtn.TextSize = 18
+
+-- مساحة المحتوى | Inner Content Window
+DisplayArea.Name = "DisplayArea"
+DisplayArea.Parent = ControlPanel
+DisplayArea.BackgroundTransparency = 1
+DisplayArea.Position = UDim2.new(0, 0, 0, 32)
+DisplayArea.Size = UDim2.new(1, 0, 1, -32)
+
+-- زر التشغيل والإيقاف الرئيسي | Main Execution Switch
+ActionBtn.Name = "ActionBtn"
+ActionBtn.Parent = DisplayArea
+ActionBtn.BackgroundColor3 = Color3.fromRGB(180, 45, 45) -- الأحمر الافتراضي
+ActionBtn.Position = UDim2.new(0.1, 0, 0.22, 0)
+ActionBtn.Size = UDim2.new(0, 192, 0, 48)
+ActionBtn.Font = Enum.Font.GothamBold
+ActionBtn.Text = "START / تشغيل"
+ActionBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+ActionBtn.TextSize = 15
+RoundCorner2.Parent = ActionBtn
+
+-- متغيرات التحكم الأساسية | Global State Configurations
+getgenv().ExecutionState = false
+local WindowHidden = false
+
+-- نظام فلترة وتطهير المنصات المقفلة | Smart Verification Engine
+local function executeSafeTeleport(targetPart)
+    local activePlayer = PlayersService.LocalPlayer
+    local myCharacter = activePlayer.Character
+    if myCharacter and myCharacter:FindFirstChild("HumanoidRootPart") then
+        local targetCFrame = targetPart.CFrame
+        
+        -- مراقبة عداد الفوز لمنع التعليق | Leaderstats Validation Check
+        local statsFolder = activePlayer:FindFirstChild("leaderstats")
+        local winCounter = statsFolder and (statsFolder:FindFirstChild("Wins") or statsFolder:FindFirstChild("الانتصارات"))
+        local startValue = winCounter and winCounter.Value or 0
+        
+        -- تنفيذ قفزة الإحداثيات | Execute Coordinates Shift
+        myCharacter.HumanoidRootPart.CFrame = targetCFrame + Vector3.new(0, 2.5, 0)
+        
+        -- مؤقت ذكي لتجنب البوابات المغلقة | Auto-Skip Failure Validation
+        local iterations = 0
+        while getgenv().ExecutionState and iterations < 12 do
+            task.wait(0.01)
+            iterations = iterations + 1
+            local currentValue = winCounter and winCounter.Value or 0
+            if currentValue > startValue then
+                break -- تمت العملية بنجاح | Success Detected
+            end
+        end
+    end
+end
+
+-- محرك التجميع والمسح الشامل | Core Mapping & Scanning Engine
+task.spawn(function()
+    while true do
+        task.wait(0.25)
+        if getgenv().ExecutionState then
+            pcall(function()
+                local winZone = WorkspaceService:FindFirstChild("Map") and WorkspaceService.Map:FindFirstChild("Win")
+                if winZone then
+                    local zonesList = winZone:GetChildren()
+                    
+                    -- الفرز التصاعدي للمسار | Sorted Progression Mapping
+                    table.sort(zonesList, function(first, second)
+                        local idFirst = tonumber(first.Name:match("%d+")) or 0
+                        local idSecond = tonumber(second.Name:match("%d+")) or 0
+                        return idFirst < idSecond
+                    end)
+                    
+                    for _, zoneItem in ipairs(zonesList) do
+                        if not getgenv().ExecutionState then break end
+                        
+                        -- نظام الحظر الذكي لـ الكلمات المدفوعة | Anti-Premium Gate Exclusion
+                        local label = zoneItem.Name:lower()
+                        if not label:match("vip") and not label:match("pass") and not label:match("double") and not label:match("aura") then
+                            local dynamicPart = zoneItem:FindFirstChild("WinPart")
+                            if dynamicPart and dynamicPart:IsA("BasePart") then
+                                executeSafeTeleport(dynamicPart)
+                                task.wait(0.15)
+                            end
+                        end
+                    end
+                end
+            end)
+        end
+    end
+end)
+
+-- رادار التطهير التلقائي لواجهات المتجر المنبثقة | Anti-Purchase Popups Purge
+task.spawn(function()
+    while true do
+        task.wait(0.4)
+        if getgenv().ExecutionState then
+            pcall(function()
+                -- إلغاء طلبات جيم باس اللعبة برمجياً | Terminate Roblox Prompts
+                local corePrompt = CoreGuiService:FindFirstChild("PurchasePrompt")
+                if corePrompt and corePrompt.Visible then
+                    MarketService:SignalPromptPurchaseFinished()
+                end
+                
+                -- التخلص من نوافذ الماب الداخلية المزعجة | Wipe Custom Shop Screens
+                local localGui = PlayersService.LocalPlayer:FindFirstChild("PlayerGui")
+                if localGui then
+                    for _, activeGui in pairs(localGui:GetChildren()) do
+                        if activeGui:IsA("ScreenGui") and (activeGui.Name:lower():match("shop") or activeGui.Name:lower():match("buy") or activeGui.Name:lower():match("store")) then
+                            local interiorFrame = activeGui:FindFirstChildOfClass("Frame")
+                            local terminateTrigger = interiorFrame and (interiorFrame:FindFirstChild("Close") or interiorFrame:FindFirstChild("X") or interiorFrame:FindFirstChild("CloseButton"))
+                            if terminateTrigger and terminateTrigger:IsA("TextButton") then
+                                terminateTrigger:Activate()
+                            end
+                        end
+                    end
+                end
+            end)
+        end
+    end
+end)
+
+-- تشغيل وإيقاف المفتاح | Switch Toggle Event
+ActionBtn.MouseButton1Click:Connect(function()
+    getgenv().ExecutionState = not getgenv().ExecutionState
+    
+    if getgenv().ExecutionState then
+        ActionBtn.Text = "STOP / إيقاف"
+        ActionBtn.BackgroundColor3 = Color3.fromRGB(45, 160, 85) -- يتحول للأخضر عند التفعيل
+    else
+        ActionBtn.Text = "START / تشغيل"
+        ActionBtn.BackgroundColor3 = Color3.fromRGB(180, 45, 45) -- يعود للأحمر عند الإيقاف
+    end
+end)
+
+-- إدارة نظام التصغير | Window Minimization System
+MiniBtn.MouseButton1Click:Connect(function()
+    WindowHidden = not WindowHidden
+    
+    if WindowHidden then
+        DisplayArea.Visible = false
+        ControlPanel.Size = UDim2.new(0, 240, 0, 32)
+        MiniBtn.Text = "+"
+    else
+        DisplayArea.Visible = true
+        ControlPanel.Size = UDim2.new(0, 240, 0, 140)
+        MiniBtn.Text = "-"
+    end
+end)
+
+-- تدمير الواجهة نهائياً | Destroy System UI
+ExitBtn.MouseButton1Click:Connect(function()
+    getgenv().ExecutionState = false
+    MainInterface:Destroy()
+end)
